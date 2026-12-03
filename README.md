@@ -42,6 +42,14 @@ Linux 如果使用 `python3`，把命令里的 `python` 换成 `python3`。首�
 
 默认项目名为 `customer-platform-fresh31`，配置位于 `local-instances/customer-platform-fresh31/`。Superset 的 `admin` 密码在 `superset-admin-password.txt`。Airflow 的 `admin` 密码为 `airflow.env` 中的 `OM_AIRFLOW_PASSWORD`。日常从 OpenMetadata 操作采集时无需登录 Airflow。默认入口绑定本机回环地址。
 
+## 自动补血缘与教务账号
+
+新建 OpenMetadata Doris 服务时，服务名可自定义。同一个部署内请填写 `doris-fe:9030`。采集完 `school_file_demo` 的目标表和上游表后，血缘采集器会把已保存的 DolphinScheduler SQL 血缘补到新服务。无需修改服务映射或重跑已采集的工作流。结果通常在下一轮轮询后出现。
+
+采集项目使用 `doris_host_port` 配置 Doris 连接地址，并发现具有相同地址的 OpenMetadata Doris 服务。内网域名、宿主机地址等不同连接地址需要使用统一地址再做自动发现。旧的 `service` 配置仍可按原方式运行。升级首次启用自动发现时，会回查配置的 `lookback_hours` 窗口，默认 24 小时。已保存的 SQL 随血缘状态卷保留，之后新增服务也可以补采。
+
+新实例的教务只读账号为 `school_read`，写入账号为 `school_write`。每个实例分别生成 12 位随机十六进制密码，保存在 `local-instances/<项目名>/school-demo-doris.json` 中的 `reader` 和 `writer` 字段。已有实例保留原有账号和凭据。生产环境使用现场管理的服务账号。
+
 ## 教务演示验收
 
 1. **DolphinScheduler**。打开教务项目，查看工作流实例，确认 SeaTunnel 导入和 Doris SQL 节点成功。
